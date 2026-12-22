@@ -6,6 +6,34 @@
 # est difficile à maintenir et à étendre.
 # Votre travail : le réusiner en appliquant les patrons appris.
 # ============================================================
+from abc import ABC, abstractmethod
+class ComposantVentes(ABC, abstractmethod):
+
+    def __init__(self, nom: str):
+        self.nom = nom
+
+    @abstractmethod
+    def ventes_totales():
+        pass
+
+    @abstractmethod
+    def nombre_transactions():
+        pass
+
+    @abstractmethod
+    def afficher():
+        pass
+
+class CompositeVentes(ABC):
+    def __init__(self, nom, enfants: list):
+        super().__init__(nom)
+        self._enfants = enfants
+
+    def ajouter(self, enfant: ComposantVentes):
+        self._enfants.append(enfant)
+
+    def retirer(self, enfant: ComposantVentes):
+        self._enfants.remove(enfant)
 
 
 # ============================================================
@@ -34,7 +62,7 @@ def historique() -> list:
 # Employe
 # ============================================================
 
-class Employe:
+class Employe (ComposantVentes):
     def __init__(self, nom: str):
         self._nom = nom
 
@@ -65,7 +93,7 @@ class Employe:
 # Succursale
 # ============================================================
 
-class Succursale:
+class Succursale(CompositeVentes):
     def __init__(self, nom: str):
         self._nom = nom
         self._employes = []
@@ -100,7 +128,7 @@ class Succursale:
 # Region
 # ============================================================
 
-class Region:
+class Region(CompositeVentes):
     def __init__(self, nom: str):
         self._nom = nom
         self._succursales = []
@@ -135,7 +163,7 @@ class Region:
 # Compagnie
 # ============================================================
 
-class Compagnie:
+class Compagnie(CompositeVentes):
     def __init__(self, nom: str):
         self._nom = nom
         self._regions = []
