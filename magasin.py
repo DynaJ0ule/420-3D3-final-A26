@@ -39,7 +39,6 @@ class CompositeVentes(ComposantVentes, ABC):
 # ============================================================
 # Registre des ventes (liste globale + fonctions libres)
 # ============================================================
-# _ventes = []   # chaque vente : {"employe": str, "montant": float, "categorie": str}
 
 class RegistreVentes():
     _instance = None
@@ -62,6 +61,20 @@ class RegistreVentes():
             totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
         return totaux
 
+    def ventes_par_employe(self, employe_nom: str) -> float:
+        total = 0.0
+        for v in self._ventes:
+            if v["employe"] == employe_nom:
+                total += v["montant"]
+        return total
+
+    def transactions_par_employe(self, employe_nom: str) -> int:
+        count = 0
+        for v in self._ventes:
+            if v["employe"] == employe_nom:
+                count += 1
+        return count
+    
     def historique(self) -> list:
         return list(self._ventes)
 
@@ -79,18 +92,10 @@ class Employe (ComposantVentes):
         return self._nom
 
     def ventes_totales(self) -> float:
-        total = 0.0
-        for v in _ventes:
-            if v["employe"] == self._nom:
-                total += v["montant"]
-        return total
+        return RegistreVentes().ventes_par_employe(self._nom)
 
     def nombre_transactions(self) -> int:
-        count = 0
-        for v in _ventes:
-            if v["employe"] == self._nom:
-                count += 1
-        return count
+        return RegistreVentes().transactions_par_employe(self._nom)
 
     def afficher(self, indent: int = 0) -> None:
         prefix = "  " * indent
@@ -196,11 +201,11 @@ class Compagnie(CompositeVentes):
 
 if __name__ == "__main__":
     # Ventes
-    enregistrer_vente("Alice", 59.99, "Jeux vidéo")
-    enregistrer_vente("Alice", 24.50, "Cartes à collectionner")
-    enregistrer_vente("Bob",   89.99, "Jeux vidéo")
-    enregistrer_vente("Carol", 44.00, "Jeux de société")
-    enregistrer_vente("Carol", 12.75, "Cartes à collectionner")
+    RegistreVentes().enregistrer("Alice", 59.99, "Jeux vidéo")
+    RegistreVentes().enregistrer("Alice", 24.50, "Cartes à collectionner")
+    RegistreVentes().enregistrer("Bob",   89.99, "Jeux vidéo")
+    RegistreVentes().enregistrer("Carol", 44.00, "Jeux de société")
+    RegistreVentes().enregistrer("Carol", 12.75, "Cartes à collectionner")
 
     # Employés
     alice = Employe("Alice")
@@ -209,23 +214,23 @@ if __name__ == "__main__":
 
     # Succursales
     montreal = Succursale("Montréal-Centre")
-    montreal.ajouter_employe(alice)
-    montreal.ajouter_employe(bob)
+    montreal.ajouter(alice)
+    montreal.ajouter(bob)
 
     laval = Succursale("Laval")
-    laval.ajouter_employe(carol)
+    laval.ajouter(carol)
 
     # Région et compagnie
     quebec = Region("Québec")
-    quebec.ajouter_succursale(montreal)
-    quebec.ajouter_succursale(laval)
+    quebec.ajouter(montreal)
+    quebec.ajouter(laval)
 
     gamezone = Compagnie("GameZone Inc.")
-    gamezone.ajouter_region(quebec)
+    gamezone.ajouter(quebec)
 
     # Affichage
     gamezone.afficher()
     print()
     print(f"Ventes totales : {gamezone.ventes_totales():.2f} $")
     print(f"Nombre de transactions : {gamezone.nombre_transactions()}")
-    print(f"Totaux par catégorie : {total_par_categorie()}")
+    print(f"Totaux par catégorie : {RegistreVentes().total_par_categorie()}")
