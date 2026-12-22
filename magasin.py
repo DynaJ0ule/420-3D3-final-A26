@@ -12,6 +12,10 @@ class ComposantVentes(ABC):
     def __init__(self, nom: str):
         self._nom = nom
 
+    @property
+    def nom(self) -> str:
+        return self._nom
+    
     @abstractmethod
     def ventes_totales():
         pass
@@ -87,10 +91,6 @@ class Employe (ComposantVentes):
     def __init__(self, nom: str):
         super().__init__(nom)
 
-    @property
-    def nom(self) -> str:
-        return self._nom
-
     def ventes_totales(self) -> float:
         return RegistreVentes().ventes_par_employe(self._nom)
 
@@ -109,10 +109,6 @@ class Employe (ComposantVentes):
 class Succursale(CompositeVentes):
     def __init__(self, nom: str, enfants: list[ComposantVentes] = []):
         super().__init__(nom, enfants)
-
-    @property
-    def nom(self) -> str:
-        return self._nom
 
     def ventes_totales(self) -> float:
         total = 0.0
@@ -141,10 +137,6 @@ class Region(CompositeVentes):
     def __init__(self, nom: str, enfants: list[ComposantVentes] = []):
         super().__init__(nom, enfants)
 
-    @property
-    def nom(self) -> str:
-        return self._nom
-
     def ventes_totales(self) -> float:
         total = 0.0
         for s in self._enfants:
@@ -171,10 +163,6 @@ class Region(CompositeVentes):
 class Compagnie(CompositeVentes):
     def __init__(self, nom: str, enfants: list[ComposantVentes] = []):
         super().__init__(nom, enfants)
-
-    @property
-    def nom(self) -> str:
-        return self._nom
 
     def ventes_totales(self) -> float:
         total = 0.0
