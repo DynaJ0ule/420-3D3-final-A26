@@ -39,23 +39,31 @@ class CompositeVentes(ComposantVentes, ABC):
 # ============================================================
 # Registre des ventes (liste globale + fonctions libres)
 # ============================================================
+# _ventes = []   # chaque vente : {"employe": str, "montant": float, "categorie": str}
 
-_ventes = []   # chaque vente : {"employe": str, "montant": float, "categorie": str}
+class RegistreVentes():
+    _instance = None
+    def __new__(cls):
+        if cls._instance is None:
+            nouvelle = super().__new__(cls)
+            nouvelle._initialiser()
+            cls._instance = nouvelle
+        return cls._instance
 
+    def _initialiser(self):
+        self._ventes = []
 
-def enregistrer_vente(employe_nom: str, montant: float, categorie: str) -> None:
-    _ventes.append({"employe": employe_nom, "montant": montant, "categorie": categorie})
+    def enregistrer(self, employe_nom: str, montant: float, categorie: str) -> None:
+        self._ventes.append({"employe": employe_nom, "montant": montant, "categorie": categorie})
 
+    def total_par_categorie(self) -> dict:
+        totaux = {}
+        for v in self._ventes:
+            totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
+        return totaux
 
-def total_par_categorie() -> dict:
-    totaux = {}
-    for v in _ventes:
-        totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
-    return totaux
-
-
-def historique() -> list:
-    return list(_ventes)
+    def historique(self) -> list:
+        return list(self._ventes)
 
 
 # ============================================================
