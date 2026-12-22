@@ -36,4 +36,12 @@ class Compagnie {
     + ventes_totales()
     + nombres_transactions()
 }
+
+class RegistreVentes{
+    SINGLETON*
+    - _ventes
+    + enregistrer(employe_nom: str, montant: float, categorie: str)
+    + total_par_categorie()
+    + historique()
+}
 ```
