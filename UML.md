@@ -1,13 +1,14 @@
 ```mermaid
 classDiagram
 
-class ComposantVente{
+class ComposantVentes{
+    + _nom : str
     + *afficher*()
     + *ventes_totales*()
     + *nombres_transactions*()
 }
 
-class Compositevente{
+class CompositeVentes{
     - _enfants: list
     + ajouter(e : ComposantVente)
     + retirer(e: ComposantVente)
@@ -40,8 +41,18 @@ class Compagnie {
 class RegistreVentes{
     SINGLETON*
     - _ventes
+    - _instance
     + enregistrer(employe_nom: str, montant: float, categorie: str)
     + total_par_categorie()
+    + total_par_employe(nom_employe)
+    + transactions_par_employe(nom_employe)
     + historique()
 }
+
+CompositeVentes --> ComposantVentes
+CompositeVentes --o ComposantVentes
+Employe --> ComposantVentes
+Succursale --> CompositeVentes
+Region --> CompositeVentes
+Compagnie --> CompositeVentes
 ```
